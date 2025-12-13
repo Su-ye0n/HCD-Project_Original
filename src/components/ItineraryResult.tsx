@@ -653,9 +653,6 @@ function ItineraryResult({
           >
             <MapPin className="w-5 h-5" />
           </button>
-          {showMapOnly && (
-            <span className="text-xs text-gray-500">지도만 보기</span>
-          )}
           <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
             <Share2 className="w-6 h-6" />
           </button>
