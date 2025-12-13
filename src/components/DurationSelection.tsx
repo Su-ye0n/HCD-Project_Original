@@ -1,6 +1,6 @@
 import { ArrowLeft, Calendar as CalendarIcon } from 'lucide-react';
 import { useState } from 'react';
-import Calendar from './Calendar';
+import DateRangeCalendar from './DateRangeCalendar';
 
 interface DurationSelectionProps {
   appView?: boolean;
@@ -10,37 +10,37 @@ interface DurationSelectionProps {
 
 export interface DurationData {
   departureDate: string; // YYYY-MM-DD
-  departureTime: string; // HH:mm
+  departureTime: string; // HH:mm (호환성을 위해 유지, 기본값 사용)
   arrivalDate: string; // YYYY-MM-DD
-  arrivalTime: string; // HH:mm
+  arrivalTime: string; // HH:mm (호환성을 위해 유지, 기본값 사용)
 }
 
 function DurationSelection({ appView = false, onBack, onNext }: DurationSelectionProps) {
-  const [departureDate, setDepartureDate] = useState<string>('');
-  const [departureTime, setDepartureTime] = useState<string>('');
-  const [arrivalDate, setArrivalDate] = useState<string>('');
-  const [arrivalTime, setArrivalTime] = useState<string>('');
+  const [departureDate, setDepartureDate] = useState<string | null>(null);
+  const [arrivalDate, setArrivalDate] = useState<string | null>(null);
+
+  const handleDateRangeSelect = (startDate: string | null, endDate: string | null) => {
+    setDepartureDate(startDate);
+    setArrivalDate(endDate);
+  };
 
   const handleNext = () => {
-    if (departureDate && departureTime && arrivalDate && arrivalTime) {
+    if (departureDate && arrivalDate) {
       const data: DurationData = {
         departureDate,
-        departureTime,
+        departureTime: '00:00', // 기본값
         arrivalDate,
-        arrivalTime,
+        arrivalTime: '00:00', // 기본값
       };
       onNext(data);
     }
   };
 
-  const isFormValid = departureDate && departureTime && arrivalDate && arrivalTime;
+  const isFormValid = departureDate && arrivalDate;
 
   // 오늘 날짜를 기본값으로 설정
   const today = new Date().toISOString().split('T')[0];
   const minDate = today;
-
-  // 도착 날짜는 출발 날짜 이후여야 함
-  const minArrivalDate = departureDate || today;
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
@@ -63,72 +63,31 @@ function DurationSelection({ appView = false, onBack, onNext }: DurationSelectio
           <p className="text-gray-500">출발과 도착 날짜를 선택해 주세요.</p>
         </div>
 
-        <div className="px-4 space-y-6 max-w-md mx-auto">
-          {/* 출발 날짜 및 시간 */}
-          <div className="bg-gray-50 rounded-2xl p-4">
-            <div className="flex items-center gap-2 mb-4">
-              <CalendarIcon className="w-5 h-5 text-blue-500" />
-              <h2 className="text-lg font-bold">출발</h2>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">날짜</label>
-                <Calendar
-                  selectedDate={departureDate}
-                  onDateSelect={setDepartureDate}
-                  minDate={minDate}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">시간</label>
-                <input
-                  type="time"
-                  value={departureTime}
-                  onChange={(e) => setDepartureTime(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 도착 날짜 및 시간 */}
-          <div className="bg-gray-50 rounded-2xl p-4">
-            <div className="flex items-center gap-2 mb-4">
-              <CalendarIcon className="w-5 h-5 text-blue-500" />
-              <h2 className="text-lg font-bold">도착</h2>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">날짜</label>
-                <Calendar
-                  selectedDate={arrivalDate}
-                  onDateSelect={setArrivalDate}
-                  minDate={minArrivalDate}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">시간</label>
-                <input
-                  type="time"
-                  value={arrivalTime}
-                  onChange={(e) => setArrivalTime(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                />
-              </div>
-            </div>
-          </div>
+        <div className="px-4 max-w-md mx-auto">
+          {/* 날짜 범위 선택 달력 */}
+          <DateRangeCalendar
+            startDate={departureDate}
+            endDate={arrivalDate}
+            onDateRangeSelect={handleDateRangeSelect}
+            minDate={minDate}
+          />
 
           {/* 선택된 정보 요약 */}
           {isFormValid && (
-            <div className="bg-green-50 rounded-2xl p-4 border border-green-200">
-              <h3 className="font-bold text-green-900 mb-2">선택된 여행 기간</h3>
-              <div className="text-sm text-green-700 space-y-1">
+            <div className="mt-6 bg-blue-50 rounded-2xl p-4 border border-blue-200">
+              <h3 className="font-bold text-blue-900 mb-2">선택된 여행 기간</h3>
+              <div className="text-sm text-blue-700 space-y-1">
                 <div>
-                  출발: {departureDate} {departureTime}
+                  출발: {departureDate}
                 </div>
                 <div>
-                  도착: {arrivalDate} {arrivalTime}
+                  도착: {arrivalDate}
                 </div>
+                {departureDate && arrivalDate && (
+                  <div className="mt-2 pt-2 border-t border-blue-200">
+                    총 {Math.ceil((new Date(arrivalDate).getTime() - new Date(departureDate).getTime()) / (1000 * 60 * 60 * 24)) + 1}일
+                  </div>
+                )}
               </div>
             </div>
           )}

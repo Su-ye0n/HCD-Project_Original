@@ -45,7 +45,6 @@ function BudgetSelection({ appView = false, onBack, onNext }: BudgetSelectionPro
           <h1 className="text-2xl font-bold mb-2">예산 범위는?</h1>
           <p className="text-gray-700 font-medium mb-1">하루 기준 예산</p>
           <p className="text-gray-500 text-sm mb-2">일반적으로 하루 30만원이 평균입니다</p>
-          <p className="text-gray-500 text-xs">선택사항입니다. 건너뛰려면 다음을 눌러주세요.</p>
         </div>
 
         <div className="px-4 space-y-6 max-w-md mx-auto">

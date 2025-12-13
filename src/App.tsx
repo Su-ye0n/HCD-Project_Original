@@ -9,7 +9,7 @@ import StyleSelection from './components/StyleSelection';
 import PaceSelection from './components/PaceSelection';
 import ItineraryResult from './components/ItineraryResult';
 
-type Screen =
+type Screen = 
   | 'home'
   | 'recommendation-intro'
   | 'city-selection'
@@ -58,8 +58,8 @@ function App({ appView = false }: AppProps) {
     setCurrentScreen('city-selection');
   };
 
-  const handleDurationNext = (durationData: DurationData) => {
-    setDuration(durationData);
+  const handleDurationNext = (data: DurationData) => {
+    setDuration(data);
     setCurrentScreen('budget-selection');
   };
 
@@ -67,8 +67,8 @@ function App({ appView = false }: AppProps) {
     setCurrentScreen('duration-selection');
   };
 
-  const handleBudgetNext = (budgetData: BudgetData) => {
-    setBudget(budgetData);
+  const handleBudgetNext = (data: BudgetData) => {
+    setBudget(data);
     setCurrentScreen('companion-selection');
   };
 
@@ -76,8 +76,8 @@ function App({ appView = false }: AppProps) {
     setCurrentScreen('budget-selection');
   };
 
-  const handleCompanionNext = (selectedCompanion: string) => {
-    setCompanion(selectedCompanion);
+  const handleCompanionNext = (companion: string) => {
+    setCompanion(companion);
     setCurrentScreen('style-selection');
   };
 
@@ -100,8 +100,11 @@ function App({ appView = false }: AppProps) {
   };
 
   const handleResultClose = () => {
-    // 완료 후 홈으로 이동
     setCurrentScreen('home');
+  };
+
+  const handleBackToOptions = () => {
+    setCurrentScreen('pace-selection');
   };
 
   return (
@@ -142,6 +145,7 @@ function App({ appView = false }: AppProps) {
           styles={styles}
           pace={pace}
           onClose={handleResultClose}
+          onBackToOptions={handleBackToOptions}
         />
       )}
     </>

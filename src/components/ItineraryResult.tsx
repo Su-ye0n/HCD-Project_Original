@@ -1,4 +1,4 @@
-import { X, Share2, MapPin, Clock, Lock, Unlock, Edit3, MessageSquare, RefreshCw, Info, GitCompare, RotateCcw, Shuffle, Maximize2, Minimize2, Route, TrendingUp, Sparkles } from 'lucide-react';
+import { X, Share2, MapPin, Clock, Lock, Unlock, MessageSquare, RefreshCw, Info, GitCompare, RotateCcw, Shuffle, Maximize2, Minimize2, Route, TrendingUp, Sparkles, Settings } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import ItineraryComparison, { ItineraryOption } from './ItineraryComparison';
 import { DurationData } from './DurationSelection';
@@ -12,6 +12,7 @@ interface ItineraryResultProps {
   styles: string[];
   pace: number;
   onClose: () => void;
+  onBackToOptions?: () => void;
 }
 
 interface Place {
@@ -46,6 +47,7 @@ function ItineraryResult({
   styles = [],
   pace = 50,
   onClose,
+  onBackToOptions,
 }: ItineraryResultProps) {
   // duration을 문자열로 변환 (표시용)
   const getDurationDisplay = () => {
@@ -615,12 +617,23 @@ function ItineraryResult({
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <div className="flex items-center justify-between p-4 border-b">
-        <button
-          onClick={onClose}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-        >
-          <X className="w-6 h-6" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          {onBackToOptions && (
+            <button
+              onClick={onBackToOptions}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              title="옵션 선택"
+            >
+              <Settings className="w-6 h-6" />
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowComparison(true)}
@@ -643,14 +656,6 @@ function ItineraryResult({
           {showMapOnly && (
             <span className="text-xs text-gray-500">지도만 보기</span>
           )}
-          <button
-            onClick={() => setEditingMode(!editingMode)}
-            className={`p-2 rounded-lg transition-colors ${
-              editingMode ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100'
-            }`}
-          >
-            <Edit3 className="w-5 h-5" />
-          </button>
           <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
             <Share2 className="w-6 h-6" />
           </button>
@@ -815,29 +820,29 @@ function ItineraryResult({
 
                     {/* 통계적 근거 카드 */}
                     <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm hover:shadow-md transition-shadow">
-                      <div className="flex items-start gap-3">
+                      <div className="flex items-start gap-3 mb-3">
                         <div className="p-2 bg-purple-100 rounded-lg flex-shrink-0">
                           <TrendingUp className="w-5 h-5 text-purple-600" />
                         </div>
                         <div className="flex-1">
                           <h4 className="font-bold text-gray-900 mb-1">통계적 근거</h4>
-                          <p className="text-sm text-gray-700 leading-relaxed mb-3">
+                          <p className="text-sm text-gray-700 leading-relaxed">
                             {companion} 여행객들의 실제 이용 패턴과 만족도를 분석한 결과입니다.
                           </p>
-                          <div className="flex gap-4 flex-wrap">
-                            <div className="px-3 py-1.5 bg-purple-50 rounded-lg">
-                              <span className="text-xs text-gray-600">주요 연령대</span>
-                              <p className="text-sm font-bold text-purple-700">20-30대</p>
-                            </div>
-                            <div className="px-3 py-1.5 bg-purple-50 rounded-lg">
-                              <span className="text-xs text-gray-600">평균 만족도</span>
-                              <p className="text-sm font-bold text-purple-700">4.6점</p>
-                            </div>
-                            <div className="px-3 py-1.5 bg-purple-50 rounded-lg">
-                              <span className="text-xs text-gray-600">인기도</span>
-                              <p className="text-sm font-bold text-purple-700">높은 저장 빈도</p>
-                            </div>
-                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="flex-1 px-2 py-1.5 bg-purple-50 rounded-lg min-w-0 text-center">
+                          <span className="text-xs text-gray-600 block">주요 연령대</span>
+                          <p className="text-xs font-bold text-purple-700 leading-tight">20-30대</p>
+                        </div>
+                        <div className="flex-1 px-2 py-1.5 bg-purple-50 rounded-lg min-w-0 text-center">
+                          <span className="text-xs text-gray-600 block">평균 만족도</span>
+                          <p className="text-xs font-bold text-purple-700 leading-tight">4.6점</p>
+                        </div>
+                        <div className="flex-1 px-2 py-1.5 bg-purple-50 rounded-lg min-w-0 text-center">
+                          <span className="text-xs text-gray-600 block">인기도</span>
+                          <p className="text-xs font-bold text-purple-700 leading-tight break-keep">높은 저장 빈도</p>
                         </div>
                       </div>
                     </div>

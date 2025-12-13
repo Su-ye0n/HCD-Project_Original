@@ -45,13 +45,34 @@ function StyleSelection({ appView = false, onBack, onNext }: StyleSelectionProps
       const updated = current.includes(theme)
         ? current.filter((t) => t !== theme)
         : [...current, theme];
-      return { ...prev, [style]: updated };
+      const newState = { ...prev, [style]: updated };
+      
+      // 하위 항목을 선택하면 부모 스타일도 selectedStyles에 추가
+      if (updated.length > 0 && !selectedStyles.includes(style)) {
+        setSelectedStyles((prevStyles) => [...prevStyles, style]);
+      } else if (updated.length === 0 && selectedStyles.includes(style)) {
+        // 하위 항목이 모두 해제되면 부모 스타일도 제거 (단, 직접 선택한 경우는 제외하지 않음)
+        // 실제로는 이 부분은 유지하는 것이 좋을 수 있지만, 일단 추가만 처리
+      }
+      
+      return newState;
     });
   };
 
   const handleNext = () => {
-    if (selectedStyles.length > 0) {
-      onNext(selectedStyles);
+    // selectedStyles 또는 selectedDetailedThemes 중 하나라도 있으면 진행 가능
+    const hasSelectedStyles = selectedStyles.length > 0;
+    const hasSelectedDetails = Object.values(selectedDetailedThemes).some(themes => themes.length > 0);
+    
+    if (hasSelectedStyles || hasSelectedDetails) {
+      // 하위 항목만 선택된 경우 부모 스타일도 포함하여 전달
+      const stylesToSend = [...selectedStyles];
+      Object.keys(selectedDetailedThemes).forEach(style => {
+        if (selectedDetailedThemes[style].length > 0 && !stylesToSend.includes(style)) {
+          stylesToSend.push(style);
+        }
+      });
+      onNext(stylesToSend);
     }
   };
 
@@ -82,12 +103,16 @@ function StyleSelection({ appView = false, onBack, onNext }: StyleSelectionProps
               const selected = selectedStyles.includes(style);
               const hasDetails = detailedThemes[style];
               const isExpanded = expandedStyle === style;
+              // 하위 항목이 선택되었는지 확인
+              const hasSelectedDetails = hasDetails && (selectedDetailedThemes[style]?.length || 0) > 0;
+              // 메인 스타일이 선택되었거나 하위 항목이 선택된 경우 선택 상태로 표시
+              const isSelected = selected || hasSelectedDetails;
               return (
                 <div key={style} className="space-y-2">
                   <button
                     onClick={() => toggleStyle(style)}
                     className={`w-full py-4 px-4 rounded-full text-center font-medium transition-all ${
-                      selected
+                      isSelected
                         ? 'bg-blue-500 text-white shadow-md'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     }`}
@@ -136,9 +161,9 @@ function StyleSelection({ appView = false, onBack, onNext }: StyleSelectionProps
       >
         <button
           onClick={handleNext}
-          disabled={selectedStyles.length === 0}
+          disabled={selectedStyles.length === 0 && Object.values(selectedDetailedThemes).every(themes => themes.length === 0)}
           className={`w-full py-4 rounded-xl font-bold transition-all ${
-            selectedStyles.length > 0
+            selectedStyles.length > 0 || Object.values(selectedDetailedThemes).some(themes => themes.length > 0)
               ? 'bg-blue-500 text-white hover:bg-blue-600'
               : 'bg-gray-200 text-gray-400 cursor-not-allowed'
           }`}

@@ -1,4 +1,4 @@
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
 
 interface CitySelectionProps {
@@ -163,61 +163,81 @@ function CitySelection({ appView = false, onBack, onNext }: CitySelectionProps) 
             </div>
           )}
 
-          {/* 지역별 탭 */}
+          {/* 드롭다운 리스트 형식의 지역 선택 */}
           {!searchQuery.trim() && (
             <div className="mb-6">
-              <div className="flex flex-wrap gap-2 mb-4">
-                {regionKeys.map((region) => (
-                  <button
-                    key={region}
-                    onClick={() => handleRegionClick(region)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                      expandedRegion === region
-                        ? 'bg-blue-500 text-white shadow-md'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    {region}
-                  </button>
-                ))}
+              <div className="space-y-0">
+                {regionKeys.map((region, index) => {
+                  const isExpanded = expandedRegion === region;
+                  return (
+                    <div key={region} className={index > 0 ? 'border-t border-gray-200' : ''}>
+                      {/* 지역 헤더 */}
+                      <button
+                        onClick={() => handleRegionClick(region)}
+                        className={`w-full flex items-center justify-between px-4 py-4 transition-colors ${
+                          isExpanded 
+                            ? 'bg-gray-200' 
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <span className="text-gray-900 font-medium">{region}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-5 h-5 text-gray-400" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-gray-400" />
+                        )}
+                      </button>
+                      
+                      {/* 확장된 도시 목록 */}
+                      {isExpanded && (
+                        <div className="border-t border-gray-200">
+                          <div className="divide-y divide-gray-200">
+                            {Array.from({ length: Math.ceil(cities[region as keyof typeof cities].length / 2) }).map((_, rowIndex) => {
+                              const city1 = cities[region as keyof typeof cities][rowIndex * 2];
+                              const city2 = cities[region as keyof typeof cities][rowIndex * 2 + 1];
+                              return (
+                                <div key={rowIndex} className="grid grid-cols-2 divide-x divide-gray-200">
+                                  <button
+                                    onClick={() => handleCitySelect(city1)}
+                                    className={`px-4 py-3 text-center transition-colors ${
+                                      selectedCity === city1
+                                        ? 'bg-blue-50 text-blue-600'
+                                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                                    }`}
+                                  >
+                                    <span className={`font-medium ${
+                                      selectedCity === city1 ? 'text-blue-600' : 'text-gray-900'
+                                    }`}>
+                                      {city1}
+                                    </span>
+                                  </button>
+                                  {city2 && (
+                                    <button
+                                      onClick={() => handleCitySelect(city2)}
+                                      className={`px-4 py-3 text-center transition-colors ${
+                                        selectedCity === city2
+                                          ? 'bg-blue-50 text-blue-600'
+                                          : 'bg-white text-gray-700 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      <span className={`font-medium ${
+                                        selectedCity === city2 ? 'text-blue-600' : 'text-gray-900'
+                                      }`}>
+                                        {city2}
+                                      </span>
+                                    </button>
+                                  )}
+                                  {!city2 && <div></div>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          )}
-
-          {/* 선택된 지역의 도시 목록 */}
-          {expandedRegion && !searchQuery.trim() && (
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-bold text-gray-700">{expandedRegion}</h3>
-                <button
-                  onClick={() => handleRegionClick(expandedRegion)}
-                  className="text-gray-500 hover:text-gray-700 text-sm"
-                >
-                  접기
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {cities[expandedRegion as keyof typeof cities].map((city) => (
-                  <button
-                    key={city}
-                    onClick={() => handleCitySelect(city)}
-                    className={`py-3 px-4 rounded-lg text-center font-medium transition-all ${
-                      selectedCity === city
-                        ? 'bg-blue-500 text-white shadow-md'
-                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    {city}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 아무 지역도 선택되지 않았고 검색어도 없을 때 안내 메시지 */}
-          {!expandedRegion && !searchQuery.trim() && (
-            <div className="text-center py-8 text-gray-500">
-              <p>위의 지역 탭을 선택하여 도시를 확인하세요</p>
             </div>
           )}
         </div>
