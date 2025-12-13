@@ -1,5 +1,5 @@
-import { ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Search } from 'lucide-react';
+import { useState, useMemo } from 'react';
 
 interface CitySelectionProps {
   appView?: boolean;
@@ -43,6 +43,7 @@ const cities = {
 function CitySelection({ appView = false, onBack, onNext }: CitySelectionProps) {
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [expandedRegion, setExpandedRegion] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const handleCitySelect = (city: string) => {
     setSelectedCity(city);
@@ -51,11 +52,38 @@ function CitySelection({ appView = false, onBack, onNext }: CitySelectionProps) 
   const handleRegionClick = (region: string) => {
     // 같은 지역을 클릭하면 닫기, 다른 지역을 클릭하면 해당 지역 열기
     setExpandedRegion((prev) => (prev === region ? null : region));
+    // 지역 선택 시 검색어 초기화
+    setSearchQuery('');
   };
 
   const handleNext = () => {
     if (selectedCity) {
       onNext(selectedCity);
+    }
+  };
+
+  // 검색어로 도시 필터링
+  const filteredCities = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return [];
+    }
+
+    const results: Array<{ city: string; region: string }> = [];
+    Object.entries(cities).forEach(([region, cityList]) => {
+      cityList.forEach((city) => {
+        if (city.includes(searchQuery.trim())) {
+          results.push({ city, region });
+        }
+      });
+    });
+    return results;
+  }, [searchQuery]);
+
+  // 검색어 입력 시 지역 선택 해제
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (value.trim()) {
+      setExpandedRegion(null);
     }
   };
 
@@ -83,27 +111,81 @@ function CitySelection({ appView = false, onBack, onNext }: CitySelectionProps) 
         </div>
 
         <div className="px-4">
-          {/* 지역별 탭 */}
+          {/* 검색 바 */}
           <div className="mb-6">
-            <div className="flex flex-wrap gap-2 mb-4">
-              {regionKeys.map((region) => (
-                <button
-                  key={region}
-                  onClick={() => handleRegionClick(region)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                    expandedRegion === region
-                      ? 'bg-blue-500 text-white shadow-md'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {region}
-                </button>
-              ))}
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                placeholder="도시 이름으로 검색"
+                className="w-full pl-12 pr-4 py-3 bg-gray-100 rounded-lg border-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white text-gray-700 placeholder-gray-400"
+              />
             </div>
           </div>
 
+          {/* 검색 결과 */}
+          {searchQuery.trim() && (
+            <div className="mb-6">
+              {filteredCities.length > 0 ? (
+                <div className="mb-4">
+                  <h3 className="text-lg font-bold text-gray-700 mb-3">
+                    검색 결과 ({filteredCities.length}개)
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {filteredCities.map(({ city, region }) => (
+                      <button
+                        key={`${region}-${city}`}
+                        onClick={() => handleCitySelect(city)}
+                        className={`py-3 px-4 rounded-lg text-center font-medium transition-all relative ${
+                          selectedCity === city
+                            ? 'bg-blue-500 text-white shadow-md'
+                            : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        <div className="font-semibold">{city}</div>
+                        <div className={`text-xs mt-1 ${
+                          selectedCity === city ? 'text-blue-100' : 'text-gray-500'
+                        }`}>
+                          {region}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <p>검색 결과가 없습니다</p>
+                  <p className="text-sm mt-2">다른 도시 이름으로 검색해보세요</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 지역별 탭 */}
+          {!searchQuery.trim() && (
+            <div className="mb-6">
+              <div className="flex flex-wrap gap-2 mb-4">
+                {regionKeys.map((region) => (
+                  <button
+                    key={region}
+                    onClick={() => handleRegionClick(region)}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                      expandedRegion === region
+                        ? 'bg-blue-500 text-white shadow-md'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {region}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* 선택된 지역의 도시 목록 */}
-          {expandedRegion && (
+          {expandedRegion && !searchQuery.trim() && (
             <div className="mb-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-lg font-bold text-gray-700">{expandedRegion}</h3>
@@ -132,8 +214,8 @@ function CitySelection({ appView = false, onBack, onNext }: CitySelectionProps) 
             </div>
           )}
 
-          {/* 아무 지역도 선택되지 않았을 때 안내 메시지 */}
-          {!expandedRegion && (
+          {/* 아무 지역도 선택되지 않았고 검색어도 없을 때 안내 메시지 */}
+          {!expandedRegion && !searchQuery.trim() && (
             <div className="text-center py-8 text-gray-500">
               <p>위의 지역 탭을 선택하여 도시를 확인하세요</p>
             </div>
